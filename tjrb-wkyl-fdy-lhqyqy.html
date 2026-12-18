@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>تجربة وكيل فادي الحقيقية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9efe9; --card:#ffffff; --ink:#14231a; --muted:#5d6f63; --line:#d7e0d7;
+  --green:#075e54; --green2:#128c7e; --bubble-out:#d9fdd3; --bubble-in:#ffffff;
+  --chat-bg:#e7dfd3; --amber:#c47b12; --amber-bg:#fdf3e0; --red:#b3261e;
+  --panel:#f7faf7; --shadow:0 10px 30px rgba(10,40,25,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b141a;--card:#111b21;--ink:#e9edef;--muted:#8696a0;--line:#2a3942;
+  --bubble-out:#005c4b;--bubble-in:#202c33;--chat-bg:#0b141a;--amber-bg:#2a2113;--panel:#0e1a20;--shadow:none}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3{font-family:Cairo,sans-serif;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 40px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.top h1{font-size:clamp(22px,4vw,32px);font-weight:900}
+.top p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.live{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:#25d366;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+
+/* channel picker */
+.picker{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.picker h2{font-size:20px;font-weight:800}
+.picker p{color:var(--muted);margin:6px 0 16px}
+.channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}
+.chan{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:right;background:var(--panel);
+  border:2px solid var(--line);border-radius:16px;padding:15px;min-height:104px;transition:border-color .15s,transform .15s}
+.chan:hover{border-color:var(--green2);transform:translateY(-2px)}
+.chan .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;color:#fff;font-weight:900;font-family:Cairo}
+.chan b{font-size:16px}
+.chan span{color:var(--muted);font-size:13px;line-height:1.5}
+.ic.wa{background:#25d366}.ic.fb{background:#1877f2}.ic.ig{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}
+.ic.tt{background:#111}.ic.tp{background:#3a3a3a}.ic.sc{background:#fffc00;color:#111}
+
+/* demo vs real */
+.realbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.realbox h2{font-size:20px;font-weight:900}
+.realbox .lead{color:var(--muted);margin:6px 0 14px;line-height:1.7}
+.realgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.realgrid{grid-template-columns:1fr}}
+.realcol{border:1px solid var(--line);border-radius:16px;padding:15px;background:var(--panel)}
+.realcol.real{border-color:var(--green2)}
+.realcol h3{font-size:16.5px;font-weight:800;margin-bottom:8px}
+.realcol ul{margin:0;padding-inline-start:19px;line-height:1.85;font-size:14.5px}
+.chan-note{margin-top:13px;background:var(--amber-bg);border:1px solid #ecd9ae;border-radius:12px;padding:11px 13px;line-height:1.75;font-size:14.5px}
+@media (prefers-color-scheme:dark){.chan-note{border-color:#4a3a17}}
+.auto-phone{display:none;background:#e7f8ee;color:#075e54;border-bottom:1px solid #bfe8cf;
+  padding:9px 14px;font-size:13.5px;font-weight:800;line-height:1.6}
+.auto-phone.on{display:block}
+@media (prefers-color-scheme:dark){.auto-phone{background:#0d2b21;color:#7fe3c3;border-color:#174d3a}}
+
+/* tabs: client side vs owner side, fully separate */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;position:sticky;top:8px;z-index:20}
+.tab{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:14px 12px;
+  font-family:Cairo,sans-serif;font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.tab small{font-family:Tajawal,sans-serif;font-weight:500;font-size:12.5px;color:var(--muted)}
+.tab.active{border-color:var(--green2);background:var(--green);color:#fff}
+.tab.active small{color:rgba(255,255,255,.85)}
+.tab .badge{position:absolute;top:-8px;inset-inline-end:-6px;background:var(--red);color:#fff;border-radius:999px;
+  min-width:24px;height:24px;display:none;place-items:center;font-size:13px;padding:0 6px}
+.tab .badge.on{display:grid}
+.view{display:none}
+.view.on{display:block}
+.owner-head{background:var(--amber-bg);border:1px solid #ecd9ae;border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.owner-head h2{font-size:19px;font-weight:800}
+.owner-head p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.65}
+@media (prefers-color-scheme:dark){.owner-head{border-color:#4a3a17}}
+/* layout */
+.stage{display:none;max-width:640px;margin:0 auto}
+.stage.on{display:block}
+.panel{max-width:920px;margin:0 auto}
+
+/* chat */
+.chat{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;height:min(760px,calc(100dvh - 40px));min-height:520px}
+@media(max-width:860px){.chat{height:72dvh;min-height:480px}}
+@media(max-width:520px){.src-badge{display:none}.chat-head .who span{white-space:nowrap}}
+.chat-head{background:var(--green);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:11px}
+.avatar{width:44px;height:44px;border-radius:50%;background:#f4c95d;color:#4a3200;display:grid;place-items:center;
+  font-family:Cairo;font-weight:900;font-size:19px;flex:none}
+.chat-head .who{flex:1;min-width:0}
+.chat-head .who b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head .who span{font-size:12.5px;opacity:.85}
+.src-badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;
+  padding:4px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.change{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;
+  padding:6px 12px;font-size:12.5px;font-weight:700;min-height:36px}
+.msgs{flex:1;overflow-y:auto;padding:16px 12px;background:var(--chat-bg);
+  background-image:radial-gradient(rgba(0,0,0,.045) 1px,transparent 1px);background-size:18px 18px;
+  display:flex;flex-direction:column;gap:8px}
+.bub{max-width:84%;padding:9px 12px 6px;border-radius:12px;font-size:15.5px;line-height:1.65;
+  box-shadow:0 1px 1px rgba(0,0,0,.13);white-space:pre-wrap;word-break:break-word}
+.bub.me{align-self:flex-start;background:var(--bubble-out);border-start-start-radius:2px}
+.bub.agent{align-self:flex-end;background:var(--bubble-in);border-start-end-radius:2px}
+.bub .meta{display:block;text-align:left;font-size:11px;color:var(--muted);margin-top:3px;direction:ltr}
+.bub.me .meta{color:#4a7a5c}
+.typing{align-self:flex-end;background:var(--bubble-in);border-radius:12px;padding:12px 16px;display:none;gap:5px}
+.typing.on{display:flex}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{50%{transform:translateY(-4px);opacity:.5}}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px 0;background:var(--chat-bg)}
+.chip{background:var(--card);border:1px solid var(--green2);color:var(--green);border-radius:999px;
+  padding:7px 13px;font-size:13.5px;font-weight:700;min-height:38px}
+@media (prefers-color-scheme:dark){.chip{color:#7fe3c3}}
+.composer{display:flex;gap:8px;padding:10px;background:var(--chat-bg);align-items:flex-end}
+.composer input{flex:1;border:1px solid var(--line);background:var(--card);border-radius:24px;
+  padding:12px 16px;font-size:16px;min-height:48px;outline:none;min-width:0}
+.composer input:focus{border-color:var(--green2)}
+.send{width:48px;height:48px;border-radius:50%;border:0;background:var(--green2);color:#fff;font-size:20px;flex:none;
+  display:grid;place-items:center}
+.send:disabled{opacity:.5}
+
+
+.media-hint{background:var(--chat-bg);color:var(--muted);font-size:12.5px;text-align:center;padding:8px 12px 0;line-height:1.6}
+.media-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  color:var(--green);display:grid;place-items:center;flex:none;padding:0}
+.media-btn:hover{border-color:var(--green2)}
+.media-btn svg{width:21px;height:21px}
+@media (prefers-color-scheme:dark){.media-btn{color:#7fe3c3}}
+.bub.voice-bub{min-width:min(290px,80%)}
+.voice-row{display:flex;align-items:center;gap:10px;direction:ltr}
+.play-voice{width:40px;height:40px;border-radius:50%;border:0;background:var(--green2);color:#fff;
+  display:grid;place-items:center;font-size:15px;flex:none;padding:0}
+.wave{display:flex;align-items:center;gap:2.5px;flex:1;min-width:0}
+.wave i{width:3.5px;border-radius:2px;background:#7a8b7f;display:block;flex:none}
+.bub.playing .wave i{animation:wavePulse .55s ease-in-out infinite alternate}
+.bub.playing .wave i:nth-child(3n){animation-delay:.12s}
+.bub.playing .wave i:nth-child(4n){animation-delay:.24s}
+@keyframes wavePulse{from{transform:scaleY(.55)}to{transform:scaleY(1.25)}}
+@media (prefers-reduced-motion:reduce){.bub.playing .wave i{animation:none}}
+.voice-dur{font-size:12px;color:var(--muted);direction:ltr}
+.transcript{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(0,0,0,.18);font-size:13.5px;line-height:1.65}
+.transcript b{color:var(--green)}
+@media (prefers-color-scheme:dark){.transcript{border-color:rgba(255,255,255,.2)}.transcript b{color:#7fe3c3}}
+.bub.img-bub{padding:6px 6px 4px}
+.bub.img-bub svg{width:100%;max-width:300px;height:auto;border-radius:9px;display:block}
+.img-cap{padding:7px 6px 2px}
+.media-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.media-grid{grid-template-columns:1fr}}
+.media-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 13px;
+  font-size:14.5px;line-height:1.75;min-width:0;word-break:break-word}
+.media-box b.t{display:block;font-size:15px;margin-bottom:4px}
+.media-box .empty{color:var(--muted)}
+
+/* side panel */
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.card h3{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.6}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.kv div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0}
+.kv label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.kv b{font-size:15px;word-break:break-word}
+.kv b.empty{color:var(--muted);font-weight:500}
+.status-pill{display:inline-block;background:var(--amber-bg);color:var(--amber);border-radius:999px;
+  padding:2px 10px;font-size:13px;font-weight:800}
+.alert-box{background:var(--amber-bg);border:1px solid #ecd9ae;border-radius:12px;padding:11px 13px;
+  font-size:14.5px;line-height:1.7;display:none}
+.alert-box.on{display:block}
+@media (prefers-color-scheme:dark){.alert-box{border-color:#4a3a17}}
+.follow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.follow div{border:1.5px dashed var(--line);border-radius:12px;padding:10px;text-align:center;color:var(--muted)}
+.follow div.on{border-style:solid;border-color:var(--green2);color:var(--ink);background:var(--panel)}
+.follow b{display:block;font-size:14.5px}
+.follow span{font-size:12px}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;max-height:300px;overflow-y:auto}
+.log li{display:flex;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55;align-items:flex-start}
+.log li:last-child{border-bottom:0}
+.log .t{color:var(--muted);font-size:12px;white-space:nowrap;direction:ltr;padding-top:2px}
+.log .none{color:var(--muted)}
+/* editable clients table -> cards on mobile */
+.tbl-wrap{overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:right;color:var(--muted);font-size:12.5px;padding:7px 8px;border-bottom:2px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input,td select{width:100%;border:1px solid transparent;background:transparent;border-radius:8px;
+  padding:7px 8px;font-size:14px;min-height:38px}
+td input:hover,td select:hover{border-color:var(--line)}
+td input:focus,td select:focus{border-color:var(--green2);outline:none;background:var(--panel)}
+td .src{font-weight:700;white-space:nowrap}
+.empty-row td{color:var(--muted);text-align:center;padding:16px}
+@media(max-width:640px){
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:10px;background:var(--panel)}
+  td{border:0;display:flex;align-items:center;gap:10px;padding:4px 2px}
+  td::before{content:attr(data-l);flex:0 0 72px;color:var(--muted);font-size:12.5px;font-weight:700}
+  .empty-row td::before{display:none}
+}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.btn{border:1px solid var(--green2);background:var(--green2);color:#fff;border-radius:12px;
+  padding:10px 16px;font-weight:800;font-size:14px}
+.btn.ghost{background:transparent;color:var(--green)}
+@media (prefers-color-scheme:dark){.btn.ghost{color:#7fe3c3}}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>جرّب بنفسك كعميل فادي 🐾</h1>
+      <p>دي التجربة الفعلية اللي العميل هيعيشها: اختار القناة اللي جاي منها، وكلّم الوكيل، وشوف الليد بيتسجل ويتحفظ قدامك.</p>
+    </div>
+    <span class="live"><span class="dot"></span> الوكيل شغال دلوقتي</span>
+  </div>
+
+  <section class="realbox" aria-label="الديمو والشغل الحقيقي">
+    <h2>الديمو ده إيه؟ والشغل الحقيقي هيبقى فين؟</h2>
+    <p class="lead">أيوه، الوكيل هيرد على صفحات فادي مكانه. اللي بتجربه هنا هو نفس منطق الرد والتسجيل، لكن على بيانات تجريبية. الشغل الحقيقي بيبدأ عند التركيب على حسابات فادي نفسه.</p>
+    <div class="realgrid">
+      <div class="realcol">
+        <h3>🧪 اللي بتجربه دلوقتي — الديمو</h3>
+        <ul>
+          <li>نفس أسئلة الوكيل وردوده وطريقة جمع الليد.</li>
+          <li>بيتكلم زي البشر بردود طبيعية، وبيفهم الفويس وبيشوف الصور — جرّب زر الفويس وزر الصورة في الشات.</li>
+          <li>رقم واتساب تجريبي بيظهر وبيتسجل تلقائيًا زي الحقيقي.</li>
+          <li>التسجيل والتنبيه والجدول بيظهروا قدامك في تبويب «اللي وصل لفادي».</li>
+          <li>مفيش أسعار مخترعة: السعر النهائي من قائمة فادي الحقيقية.</li>
+        </ul>
+      </div>
+      <div class="realcol real">
+        <h3>✅ عند التركيب — الشغل الحقيقي</h3>
+        <ul>
+          <li>النظام يتربط برقم واتساب فادي وصفحاته وحساباته هو.</li>
+          <li>يتربط بدرايف والداتابيس بتوع فادي، فكل عميل يتحفظ عنده فعليًا.</li>
+          <li>يرد من قائمته الحقيقية: السلالات و100 صنف والخدمات والأسعار اللي يسلّمها.</li>
+          <li>يسمع رسائل الفويس ويفهمها، ويشوف صور الكلاب والمنتجات ويرد على أساسها ويسجلها في الليد.</li>
+          <li>التنبيه يوصله فورًا، والمتابعة تشتغل، وهو يتدخل بس في الجاد أو الاستثناء.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="chan-note"><b>تغطية القنوات بصراحة:</b> واتساب وفيسبوك وإنستجرام رد آلي مباشر من النظام. تيك توك وسناب شات ما بيفتحوش ربط رسائل زي ميتا، فالعميل بيتحوّل منهم بلينك موسوم لواتساب أو صفحة الهبوط، وبيتسجل مصدره «تيك توك» أو «سناب شات» — كده مفيش عميل بيضيع من أي صفحة.</div>
+  </section>
+
+  <nav class="tabs" aria-label="أقسام التجربة">
+    <button class="tab active" id="tabBtnClient" type="button">💬 كلّم الوكيل كعميل<small>دي تجربة العميل اللي بيكلم فادي</small><span class="badge" id="clientBadge"></span></button>
+    <button class="tab" id="tabBtnOwner" type="button">🔔 اللي وصل لفادي<small>التنبيهات والليدز والتسجيل في درايف والداتابيس</small><span class="badge" id="ownerBadge"></span></button>
+  </nav>
+
+  <div class="view on" id="viewClient">
+  <!-- step 1: channel -->
+  <section class="picker" id="picker" aria-label="اختيار القناة">
+    <h2>انت جاي منين؟ اختار القناة</h2>
+    <p>زي ما العميل الحقيقي بييجي بالضبط. المصدر بيتسجل مع كل ليد عشان فادي يعرف كل عميل جاي منين.</p>
+    <div class="channels" id="channels"></div>
+  </section>
+
+  <!-- step 2: chat + live panel -->
+  <div class="stage" id="stage">
+    <section class="chat" aria-label="محادثة الوكيل">
+      <div class="chat-head">
+        <div class="avatar">F</div>
+        <div class="who"><b>Fady Legend Dogs</b><span id="presence">متصل الآن · بيرد فورًا</span></div>
+        <span class="src-badge" id="srcBadge"></span>
+        <button class="change" id="changeChan" type="button">تغيير القناة</button>
+      </div>
+      <div class="auto-phone" id="autoPhone"></div>
+      <div class="msgs" id="msgs" aria-live="polite">
+        <div class="typing" id="typing"><i></i><i></i><i></i></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="media-hint">جرّب زي العميل الحقيقي: دوس زر الفويس 🎙️ الوكيل يسمع ويفهم، أو زر الصورة 🖼️ يشوف ويحلّل ويرد على أساسها</div>
+      <form class="composer" id="composer">
+        <button class="media-btn" id="voiceBtn" type="button" aria-label="ابعت رسالة صوتية تجريبية" title="ابعت فويس تجريبي">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
+        </button>
+        <button class="media-btn" id="imageBtn" type="button" aria-label="ابعت صورة كلب أو منتج تجريبية" title="ابعت صورة كلب أو منتج">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+        </button>
+        <input id="input" type="text" placeholder="اكتب رسالتك كعميل…" autocomplete="off" aria-label="رسالتك">
+        <button class="send" id="sendBtn" type="submit" aria-label="إرسال">➤</button>
+      </form>
+    </section>
+  </div>
+  </div><!-- /viewClient -->
+
+  <div class="view" id="viewOwner">
+    <div class="owner-head">
+      <h2>🔔 اللي وصل لفادي — صاحب المزرعة</h2>
+      <p>ده الجانب التاني خالص: كل اللي النظام بعته وسجّله لفادي من محادثة العميل. العميل ما بيشوفش أي حاجة من دي.</p>
+    </div>
+    <aside class="panel" aria-label="اللي وصل لفادي">
+      <div class="card">
+        <h3>👤 الليد اللي اتسجل</h3>
+        <p class="sub">بيتحدّث لحظة بلحظة وانت بتتكلم، زي ما هيوصل لفادي بالضبط.</p>
+        <div class="kv">
+          <div><label>الاسم</label><b id="lName" class="empty">لسه ما اتقالش</b></div>
+          <div><label>رقم الموبايل</label><b id="lPhone" class="empty" dir="ltr" style="text-align:right">لسه ما اتسجلش</b></div>
+          <div><label>الاهتمام</label><b id="lInterest" class="empty">لسه بنعرفه</b></div>
+          <div><label>المصدر</label><b id="lSource">—</b></div>
+          <div><label>السلالة / التفاصيل</label><b id="lBreed" class="empty">—</b></div>
+          <div><label>آخر رسالة صوتية</label><b id="lVoice" class="empty">لسه مفيش فويس</b></div>
+          <div><label>آخر صورة</label><b id="lImage" class="empty">لسه مفيش صورة</b></div>
+          <div><label>الحالة</label><span class="status-pill" id="lStatus">محادثة جديدة</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🎙️🖼️ الفويس والصور اللي الوكيل فهمها</h3>
+        <p class="sub">الوكيل بيسمع الفويس وبيشوف الصورة زي البشر، وده اللي فهمه وسجّله في الليد والتنبيه.</p>
+        <div class="media-grid">
+          <div class="media-box" id="voiceAnalysis"><b class="t">🎙️ الرسالة الصوتية</b><span class="empty">لسه العميل ما بعتش فويس — دوس زر الفويس في الشات وجرّب.</span></div>
+          <div class="media-box" id="imageAnalysis"><b class="t">🖼️ الصورة</b><span class="empty">لسه العميل ما بعتش صورة — دوس زر الصورة في الشات وجرّب.</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🔔 تنبيه صاحب المزرعة</h3>
+        <p class="sub">التنبيه اللي بيوصلك فادي فورًا أول ما العميل يبقى جاد.</p>
+        <div class="alert-box" id="ownerAlert">لسه مفيش تنبيه — أول ما تسأل عن سعر أو تحجز أو تسيب رقمك، التنبيه هيظهر هنا.</div>
+        <h3 style="margin-top:16px">⏰ المتابعة التلقائية</h3>
+        <p class="sub">لو العميل ما كمّلش، النظام بيفكّره لوحده.</p>
+        <div class="follow" id="follow">
+          <div data-f="0"><b>بعد ساعة</b><span>رسالة تذكير</span></div>
+          <div data-f="1"><b>بعد يوم</b><span>متابعة</span></div>
+          <div data-f="2"><b>بعد 3 أيام</b><span>آخر متابعة</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💾 سجل التسجيل الحي</h3>
+        <p class="sub">كل محادثة وليد وطلب وحجز بيتسجل في الداتابيس وملف درايف، وبيظهر هنا لحظة ما يحصل.</p>
+        <ul class="log" id="log"><li class="none">لسه مفيش حاجة اتسجلت — ابدأ المحادثة.</li></ul>
+      </div>
+
+      <div class="card">
+        <h3>🗂️ جدول العملاء — قابل للتعديل</h3>
+        <p class="sub">بيانات العملاء محفوظة هنا. عدّل الاسم أو الرقم أو الاهتمام أو الحالة بنفسك، والتعديل بيتحفظ فورًا.</p>
+        <div class="tbl-wrap">
+          <table aria-label="جدول العملاء">
+            <thead><tr><th>الاسم</th><th>الرقم</th><th>الاهتمام</th><th>المصدر</th><th>الحالة</th></tr></thead>
+            <tbody id="clientsBody">
+              <tr class="empty-row"><td colspan="5">لسه مفيش عملاء — أول ليد هيظهر هنا وانت بتتكلم.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button class="btn" id="csvBtn" type="button">⬇️ تنزيل نسخة الجدول (CSV)</button>
+          <button class="btn ghost" id="resetBtn" type="button">🔄 تجربة جديدة من الأول</button>
+        </div>
+        <p class="note">في التشغيل الفعلي عند فادي، نفس التسجيل ده بيحصل على الداتابيس وملف درايف بتوعه تلقائيًا مع كل رسالة، والجدول ده هو اللي بيفتحه يعدّل فيه حالات العملاء.</p>
+      </div>
+    </aside>
+  </div><!-- /viewOwner -->
+</div>
+
+<script>
+/* ===== Agent logic: same as n8n-demo-systems/fady-agent/agent-logic.js =====
+   Prices/products come ONLY from Fady's real list. Empty = never invent. */
+var CONFIG = {
+  farmName: 'Fady Legend Dogs',
+  location: 'إمبابة، الجيزة',
+  breeds: ['جيرمن شيبرد','مالينوا','روت وايلر','بوميرانيان','سانت برنارد','تشاو تشاو','رويال بلاك'],
+  prices: {},
+  products: [],
+  boarding: true, vaccinations: true, homeVisit: true, pigeons: true
+};
+function norm(s){return (s||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');}
+function detectIntent(t){
+  t=norm(t);
+  if(/حمام|زاجل|مراسل/.test(t)) return 'pigeons';
+  if(/مشكله|عيان|مريض|تعبان|مش بياكل|خامل|بيعض|شرس|تعالي|زياره منزليه|عندي مشكله/.test(t)) return 'home_visit';
+  if(/استضافه|استضيف|هسافر|اسيبه عندكم|بوردينج/.test(t)) return 'boarding';
+  if(/تطعيم|اطعم|لقاح|جرعه/.test(t)) return 'vaccination';
+  if(/اكل|طعام|وجبه|منتج|سرير|اكسسوار|اطلب|طلب|اشتري اكل|ليش|طوق/.test(t)) return 'product';
+  if(/ازور|زياره|اجي|اشوف المزرعه|ميعاد|احجز/.test(t)) return 'visit';
+  if(/بكام|سعر|اسعار|كام|جرو|كلب|سلاله|جيرمن|مالينوا|روت|بوميرانيان/.test(t)) return 'dog';
+  if(/سلام|اهلا|هاي|صباح|مساء/.test(t)) return 'greeting';
+  return 'unknown';
+}
+function findBreed(t){ t=norm(t); return CONFIG.breeds.find(function(b){return t.includes(norm(b).split(' ')[0]);})||null; }
+function extractPhone(t){ var m=(t||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).match(/01[0-9]{9}/); return m?m[0]:null; }
+function extractName(t){
+  var m=(t||'').match(/(?:اسمي|انا)\s+([\u0600-\u06FF]{2,15})/);
+  var stop={'عايز':1,'محتاج':1,'مسافر':1,'بدور':1,'عندي':1,'جاي':1,'من':1,'هنا':1};
+  if(m && !stop[m[1]]) return m[1];
+  /* client just sends "طارق 0112..." — take the Arabic word before the number */
+  var m2=(t||'').match(/([\u0600-\u06FF]{2,15})\s+(?:رقمي\s*)?01[0-9]{9}/);
+  return m2?m2[1]:null;
+}
+function handleMessage(session, text, source){
+  session = session || {stage:'new', alerts:[], source: source||'whatsapp'};
+  if(source) session.source = source;
+  var intent = detectIntent(text);
+  var breed = findBreed(text); if(breed) session.breed = breed;
+  var phone = extractPhone(text); if(phone) session.phone = phone;
+  var name = extractName(text); if(name) session.name = name;
+  var reply='', alert=null;
+
+  /* human-like replies: varied natural Egyptian phrasing, never the same twice in a row */
+  session.replyCount=(session.replyCount||0)+1;
+  var pick=function(arr){return arr[(session.replyCount-1)%arr.length];};
+  var who=session.name?('يا '+session.name):'يا فندم';
+
+  if(intent==='greeting' && session.stage==='new'){
+    reply=pick([
+      'أهلاً وسهلاً بيك في '+CONFIG.farmName+' 🐾 نورتنا. تحب أساعدك في إيه النهارده؟ كلب من سلالة معينة، أكل ومنتجات، استضافة، تطعيمات، ولا تيجي تزور المزرعة؟',
+      'أهلاً بيك '+who+' 😊 أنا وكيل المزرعة وبرد عليك على طول. قولي بتدور على إيه وأنا أظبطهولك.',
+      'منور '+CONFIG.farmName+' 🐾 قولي أقدر أخدمك إزاي؟ عندنا كلاب وأكل واستضافة وتطعيمات وزيارات للمزرعة.'
+    ]);
+  } else if(intent==='dog'){
+    session.interest='dog';
+    var b=session.breed;
+    var price=b?CONFIG.prices[b]:null;
+    if(price){ reply=pick([
+      'سعر '+b+' عندنا '+price+' جنيه '+who+'. تحب تيجي تشوفه بنفسك في المزرعة في '+CONFIG.location+'؟',
+      b+' بـ'+price+' جنيه. لو حابب تشوفه على الطبيعة، أظبطلك زيارة للمزرعة في '+CONFIG.location+'.'
+    ]); }
+    else { reply=pick([
+      (b?('أيوه '+who+'، عندنا '+b+' من سلالات المزرعة 🐾 '):'عندنا سلالات حلوة زي الجيرمن شيبرد والمالينوا 🐾 ')
+        +'السعر بالضبط بيتأكد من فادي حسب العمر والمتاح، مش هقولك رقم من عندي. سيب اسمك ورقمك وأنا أخليه يأكدلك السعر والمتاح على طول.',
+      (b?('اختيار حلو، الـ'+b+' من أكتر السلالات اللي بتطلب عندنا. '):'تمام، أقدر أساعدك تختار السلالة المناسبة. ')
+        +'السعر النهائي فادي اللي بيأكده حسب العمر والمتاح وقتها. قولي اسمك ورقمك وأوصّله طلبك فورًا.',
+      'حاضر '+who+'، '+(b?('هسألك فادي على الـ'+b+' المتاح وسعره بالضبط. '):'هخلي فادي يقولك المتاح وأسعاره بالضبط. ')
+        +'سيب اسمك ورقمك بس، وهو يتواصل معاك على طول.'
+    ]);
+      alert={type:'price_request', interest:'dog', breed:b||'غير محددة'}; }
+  } else if(intent==='visit'){
+    session.interest=session.interest||'visit';
+    reply=pick([
+      'تمام '+who+'، الزيارة في المزرعة في '+CONFIG.location+'. قولي اسمك ورقم موبايلك واليوم اللي يناسبك، وأسجل طلب الزيارة وفادي يأكدلك الميعاد.',
+      'أهلاً بيك في أي وقت 🐾 المزرعة في '+CONFIG.location+'. سيب اسمك ورقم موبايلك وقولي اليوم اللي يريحك، وأنا أظبطلك الزيارة مع فادي.',
+      'حاضر، هسجل طلب زيارتك. محتاج بس اسمك ورقم موبايلك واليوم المناسب ليك، وفادي يأكدلك الميعاد بنفسه.'
+    ]);
+    alert={type:'visit_request', interest:session.interest};
+  } else if(intent==='boarding'){
+    session.interest='boarding';
+    reply=pick([
+      'ما تشيلش هم، عندنا استضافة ورعاية كاملة للكلاب '+who+' 🐾 قولي نوع كلبك وعمره وهتسيبه من إمتى لإمتى، واسمك ورقمك، وفادي يأكدلك التوفر والسعر.',
+      'أيوه طبعًا، بنستضيف الكلاب وبنهتم بيها كأنها عندنا. قولي سلالة كلبك وعمره ومدة الاستضافة، واسمك ورقمك، وأوصّل طلبك لفادي يأكده.',
+      'حاضر، الاستضافة عندنا متاحة. محتاج أعرف نوع الكلب وعمره والفترة بالضبط، واسمك ورقمك عشان فادي يأكدلك الحجز والسعر.'
+    ]);
+    alert={type:'boarding_request', interest:'boarding'};
+  } else if(intent==='vaccination'){
+    session.interest='vaccination';
+    reply=pick([
+      'عندنا تطعيمات ومتابعة '+who+' 💉 قولي عمر الكلب وآخر تطعيم خده إمتى، واسمك ورقمك، ونحددلك ميعاد.',
+      'تمام، نهتم بالتطعيمات والمتابعة. كلبك عمره قد إيه وآخر جرعة كانت إمتى؟ وسيب اسمك ورقمك عشان نأكدلك الميعاد.',
+      'حاضر، هسجل طلب التطعيم. قولي عمر الكلب وآخر تطعيم، واسمك ورقمك، وفادي يظبطلك أقرب ميعاد.'
+    ]);
+    alert={type:'vaccination_request', interest:'vaccination'};
+  } else if(intent==='product'){
+    session.interest='product';
+    reply=CONFIG.products.length
+      ? pick(['تمام '+who+'، أبعتلك الكتالوج تختار منه، ولا تقولي اسم المنتج وأجهزلك الطلب؟',
+              'حاضر، تحب أبعتلك الكتالوج ولا عارف المنتج اللي محتاجه وأجهزهولك على طول؟'])
+      : pick([
+        'عندنا أكل Fady fresh food و100 صنف من أكل وإكسسوارات وكل احتياجات الكلب 🐾 قولي محتاج إيه بالضبط واسمك ورقمك وعنوان التوصيل، وفادي يأكدلك السعر والتوفر قبل الطلب.',
+        'تمام '+who+'، عندنا كل احتياجات الكلب من أكل وإكسسوارات. قولي طلبك بالضبط واسمك ورقمك والعنوان، وأخلي فادي يأكدلك السعر والتوفر قبل ما نجهز الطلب.',
+        'حاضر، هجهزلك الطلب. محتاج بس تقولي المنتج اللي عايزه واسمك ورقمك وعنوان التوصيل، وفادي يأكدلك كل حاجة قبل التنفيذ.'
+      ]);
+    alert={type:'product_order', interest:'product'};
+  } else if(intent==='pigeons'){
+    session.interest='pigeons';
+    reply=pick([
+      'أهلاً بيك '+who+' 🕊️ عندنا حمام مراسل بيتباع بالزوج وبالسلالة. قولي السلالة اللي بتدور عليها واسمك ورقمك، وفادي يأكدلك المتاح والسعر.',
+      'منورنا، الحمام المراسل عندنا بالزوج وحسب السلالة. بتدور على سلالة معينة؟ سيب اسمك ورقمك وفادي يأكدلك المتاح وسعره.'
+    ]);
+    alert={type:'pigeons_request', interest:'pigeons'};
+  } else if(intent==='home_visit'){
+    session.interest='home_visit';
+    reply=pick([
+      'سلامته ألف سلامة، ما تقلقش '+who+'. لو فيه مشكلة فادي بييجي بنفسه عندك. اشرحلي المشكلة بسرعة واسمك ورقمك وعنوانك، وأسجل طلب زيارة منزلية فورًا.',
+      'ربنا يطمنك عليه. فادي يقدر ييجي يشوفه عندك بنفسه، قولي المشكلة باختصار واسمك ورقمك والعنوان، وأسجل الطلب على طول كأولوية.',
+      'ما تشيلش هم، هنتصرف. اشرحلي اللي حاصل بسرعة وسيب اسمك ورقمك وعنوانك، وفادي يتواصل معاك فورًا للزيارة المنزلية.'
+    ]);
+    alert={type:'home_visit_urgent', interest:'home_visit'};
+  } else if(phone || name){
+    reply=session.name?pick([
+      'تمام يا '+session.name+'، سجلت بياناتك عندي ✅ فادي هيتواصل معاك على طول. تحب تضيف أي تفاصيل عن طلبك؟',
+      'وصلت يا '+session.name+'، بياناتك اتسجلت. لو فيه حاجة معينة عايز فادي يعرفها قبل ما يكلمك، قولي وأنا أوصّلها.'
+    ]):pick([
+      'وصلني رقمك وسجلته ✅ قولي اسمك بس عشان فادي يعرف بيكلم مين.',
+      'تمام، الرقم اتسجل عندنا. اسمك إيه '+who+'؟'
+    ]);
+  } else {
+    reply=pick([
+      'تمام '+who+'، وصلتني رسالتك. عشان أخدمك صح، قولي انت محتاج إيه بالضبط: كلب، أكل، استضافة، تطعيم، ولا زيارة؟ وسيب اسمك ورقمك وأنا أتابع معاك لحد ما فادي يرد عليك.',
+      'حاضر، أنا معاك. قولي طلبك بالضبط واسمك ورقمك، وأنا أوصّله لفادي وأتابع معاك خطوة بخطوة.',
+      'معلش '+who+'، عشان ما أغلطش في طلبك: انت بتدور على كلب ولا أكل ومنتجات ولا استضافة ولا تطعيم ولا زيارة؟ قولي وسيب اسمك ورقمك.'
+    ]);
+    alert={type:'human_followup', interest:session.interest||'unknown'};
+  }
+
+  /* WhatsApp: the client's number is already visible from entry — never ask for it */
+  if(session.source==='واتساب'){
+    reply=reply.replace(/اسمك ورقم موبايلك/g,'اسمك')
+               .replace(/اسمك ورقمك/g,'اسمك')
+               .replace(/\s*ورقمك/g,'');
+  }
+  if(session.phone && !session.leadSaved){
+    session.leadSaved=true;
+    reply+='\nاتسجل طلبك يا '+(session.name||'فندم')+'، وفادي هيتواصل معاك على '+session.phone+'.';
+    alert=alert||{type:'new_lead', interest:session.interest||'unknown'};
+  }
+  var lead=null, ownerAlert=null;
+  if(alert){
+    session.alerts.push(alert.type);
+    lead={name:session.name||null, phone:session.phone||null, interest:session.interest||alert.interest,
+          breed:session.breed||null, voice:session.lastVoice||null, image:session.lastImage||null, source:session.source, status: session.phone?'جديد - ينتظر تأكيد فادي':'ناقص رقم',
+          followUp:['بعد ساعة','بعد يوم','بعد 3 أيام']};
+    ownerAlert={type:alert.type, lead:lead};
+  }
+  session.stage='active';
+  return {reply:reply, intent:intent, lead:lead, ownerAlert:ownerAlert, session:session};
+}
+
+/* ===== Experience layer ===== */
+var CHANNELS=[
+  {id:'whatsapp', label:'واتساب', ic:'✆', cls:'wa', desc:'العميل داخل برقمه — الرقم بيظهر وبيتسجل تلقائيًا'},
+  {id:'facebook', label:'فيسبوك', ic:'f', cls:'fb', desc:'رسالة على صفحة المزرعة'},
+  {id:'instagram', label:'إنستجرام', ic:'◎', cls:'ig', desc:'رسالة على حساب المزرعة'},
+  {id:'tiktok_dogs', label:'تيك توك كلاب', ic:'♪', cls:'tt', desc:'<bdi dir="ltr">@fady.legend.dogs</bdi>'},
+  {id:'tiktok_pigeons', label:'تيك توك حمام', ic:'🕊', cls:'tp', desc:'<bdi dir="ltr">@fady.pigeons</bdi> — حمام مراسل'},
+  {id:'snapchat', label:'سناب شات', ic:'👻', cls:'sc', desc:'رسالة على حساب المزرعة — وبيتسجل مصدرها'}
+];
+var DEMO_WA_PHONE='01001234567'; /* stands in for the number the client entered WhatsApp with */
+var INTEREST_AR={dog:'شراء كلب',visit:'حجز زيارة',boarding:'استضافة',vaccination:'تطعيمات',
+  product:'طلب منتج / أكل',pigeons:'حمام مراسل',home_visit:'زيارة منزلية',unknown:'لسه بنعرفه'};
+var ALERT_AR={price_request:'عميل بيسأل عن سعر',visit_request:'طلب حجز زيارة',boarding_request:'طلب استضافة',
+  vaccination_request:'طلب تطعيم',product_order:'طلب منتج',pigeons_request:'طلب حمام مراسل',
+  home_visit_urgent:'⚠️ زيارة منزلية عاجلة',new_lead:'ليد جديد اتسجل',human_followup:'محتاج متابعة بشرية'};
+var STATUSES=['جديد - ينتظر تأكيد فادي','ناقص رقم','تم التواصل','حجز مؤكد','تم البيع','مش مهتم'];
+
+var session=null, channel=null, clients=[], currentRow=null, logStarted=false, voiceIdx=0, imageIdx=0;
+var $=function(id){return document.getElementById(id);};
+function now(){var d=new Date();return d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});}
+function clock(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* channel picker */
+CHANNELS.forEach(function(ch){
+  var b=document.createElement('button');
+  b.type='button'; b.className='chan'; b.dataset.id=ch.id;
+  b.innerHTML='<span class="ic '+ch.cls+'">'+ch.ic+'</span><b>'+ch.label+'</b><span>'+ch.desc+'</span>';
+  b.addEventListener('click',function(){startChat(ch);});
+  $('channels').appendChild(b);
+});
+
+function startChat(ch){
+  channel=ch;
+  session={stage:'new',alerts:[],source:ch.label};
+  if(ch.id==='whatsapp'){ session.phone=DEMO_WA_PHONE; session.leadSaved=true; }
+  currentRow=null; voiceIdx=0; imageIdx=0;
+  var ap=$('autoPhone'); ap.classList.remove('on'); ap.innerHTML='';
+  $('picker').style.display='none';
+  $('stage').classList.add('on');
+  $('srcBadge').textContent='من '+ch.label;
+  $('lSource').textContent=ch.label;
+  /* reset chat bubbles (keep typing node) */
+  Array.prototype.slice.call($('msgs').querySelectorAll('.bub')).forEach(function(n){n.remove();});
+  resetLeadPanel();
+  addLog('📥','بدأت محادثة جديدة من '+ch.label+' — اتسجلت في الداتابيس وملف درايف.');
+  if(ch.id==='whatsapp'){
+    /* number is visible from entry: register it immediately, ask only for the name */
+    ap.innerHTML='📱 انت داخل برقم <span dir="ltr">'+DEMO_WA_PHONE+'</span> — الرقم ظاهر عند فادي واتسجل تلقائيًا، مش هنطلبه منك في الشات.';
+    ap.classList.add('on');
+    upsertClient({name:null,phone:DEMO_WA_PHONE,interest:'unknown',status:'جديد - ينتظر تأكيد فادي'});
+    syncLeadPanel();
+    addLog('📱','رقم العميل ظهر تلقائيًا من دخوله واتساب ('+DEMO_WA_PHONE+') واتسجل في الليد والداتابيس وملف درايف من غير ما نطلبه.');
+    var oa=$('ownerAlert');
+    oa.classList.add('on');
+    oa.innerHTML='🔔 <b>عميل واتساب جديد دخل برقمه</b> — الرقم: <span dir="ltr">'+DEMO_WA_PHONE+'</span> · المصدر: واتساب · الاسم: لسه، الوكيل هيطلبه في الشات.';
+    bumpOwnerBadge();
+  }
+  var greet = ch.id==='whatsapp'
+    ? 'أهلاً بيك في Fady Legend Dogs 🐾 رقمك وصلنا واتسجل عندنا تلقائيًا، مش هطلبه منك. قولي اسمك بس، وتحب أساعدك في إيه؟ كلب من سلالة معينة، أكل ومنتجات، استضافة، تطعيمات، ولا زيارة للمزرعة؟'
+    : ch.id==='tiktok_pigeons'
+    ? 'أهلاً بيك في Fady Legend Dogs 🕊️ شفتنا على تيك توك الحمام؟ قولي السلالة اللي بتدور عليها وأساعدك على طول.'
+    : 'أهلاً بيك في Fady Legend Dogs 🐾 أنا وكيل المزرعة، برد عليك فورًا في أي وقت. تحب أساعدك في إيه؟ كلب من سلالة معينة، أكل ومنتجات، استضافة، تطعيمات، ولا زيارة للمزرعة؟';
+  agentSay(greet);
+  renderChips();
+  $('input').focus();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetMediaAnalysis(){
+  $('voiceAnalysis').innerHTML='<b class="t">🎙️ الرسالة الصوتية</b><span class="empty">لسه العميل ما بعتش فويس — دوس زر الفويس في الشات وجرّب.</span>';
+  $('imageAnalysis').innerHTML='<b class="t">🖼️ الصورة</b><span class="empty">لسه العميل ما بعتش صورة — دوس زر الصورة في الشات وجرّب.</span>';
+}
+function resetLeadPanel(){
+  setKv('lName',null,'لسه ما اتقالش'); setKv('lPhone',null,'لسه ما اتسجلش');
+  setKv('lInterest',null,'لسه بنعرفه'); setKv('lBreed',null,'—');
+  setKv('lVoice',null,'لسه مفيش فويس'); setKv('lImage',null,'لسه مفيش صورة');
+  resetMediaAnalysis();
+  $('lStatus').textContent='محادثة جديدة';
+  var oa=$('ownerAlert'); oa.classList.remove('on');
+  oa.textContent='لسه مفيش تنبيه — أول ما تسأل عن سعر أو تحجز أو تسيب رقمك، التنبيه هيظهر هنا.';
+  Array.prototype.forEach.call($('follow').children,function(d){d.classList.remove('on');});
+}
+function setKv(id,val,empty){
+  var el=$(id);
+  el.textContent=val||empty;
+  el.classList.toggle('empty',!val);
+}
+
+function bubble(text,who){
+  var d=document.createElement('div');
+  d.className='bub '+who;
+  d.innerHTML=esc(text).replace(/\n/g,'<br>')+'<span class="meta">'+now()+(who==='me'?' ✓✓':'')+'</span>';
+  $('msgs').insertBefore(d,$('typing'));
+  $('msgs').scrollTop=$('msgs').scrollHeight;
+  return d;
+}
+function bubbleHTML(html,who,cls){
+  var d=document.createElement('div');
+  d.className='bub '+who+(cls?' '+cls:'');
+  d.innerHTML=html+'<span class="meta">'+now()+(who==='me'?' ✓✓':'')+'</span>';
+  $('msgs').insertBefore(d,$('typing'));
+  $('msgs').scrollTop=$('msgs').scrollHeight;
+  return d;
+}
+function agentSay(text,opts){
+  opts=opts||{};
+  var delay=opts.delay||Math.min(1700,650+text.length*4);
+  $('typing').classList.add('on');
+  $('presence').textContent=opts.presence||'بيكتب…';
+  $('msgs').scrollTop=$('msgs').scrollHeight;
+  if(opts.presence) setTimeout(function(){$('presence').textContent='بيكتب…';},Math.min(1100,delay-450));
+  setTimeout(function(){
+    $('typing').classList.remove('on');
+    $('presence').textContent='متصل الآن · بيرد فورًا';
+    bubble(text,'agent');
+  },delay);
+}
+
+function addLog(icon,text){
+  var log=$('log');
+  if(!logStarted){log.innerHTML='';logStarted=true;}
+  var li=document.createElement('li');
+  li.innerHTML='<span>'+icon+'</span><span style="flex:1">'+esc(text)+'</span><span class="t">'+clock()+'</span>';
+  log.appendChild(li);
+  log.scrollTop=log.scrollHeight;
+}
+
+/* editable clients table */
+function upsertClient(lead){
+  if(!currentRow){
+    currentRow={name:'',phone:'',interest:'unknown',source:channel.label,status:'ناقص رقم'};
+    clients.push(currentRow);
+    addLog('👤','اتضاف عميل جديد لجدول العملاء من '+channel.label+'.');
+  }
+  if(lead.name) currentRow.name=lead.name;
+  if(lead.phone) currentRow.phone=lead.phone;
+  if(lead.interest && lead.interest!=='unknown') currentRow.interest=lead.interest;
+  if(lead.voice) currentRow.voice=lead.voice;
+  if(lead.image) currentRow.image=lead.image;
+  currentRow.status=lead.status;
+  renderClients();
+}
+function renderClients(){
+  var tb=$('clientsBody');
+  if(!clients.length){
+    tb.innerHTML='<tr class="empty-row"><td colspan="5">لسه مفيش عملاء — أول ليد هيظهر هنا وانت بتتكلم.</td></tr>';
+    return;
+  }
+  tb.innerHTML='';
+  clients.forEach(function(c,idx){
+    var tr=document.createElement('tr');
+    var interestOpts=Object.keys(INTEREST_AR).filter(function(k){return k!=='unknown';}).map(function(k){
+      return '<option value="'+k+'"'+(c.interest===k?' selected':'')+'>'+INTEREST_AR[k]+'</option>';
+    }).join('');
+    if(c.interest==='unknown') interestOpts='<option value="unknown" selected>لسه بنعرفه</option>'+interestOpts;
+    var statusOpts=STATUSES.map(function(s){
+      return '<option'+(c.status===s?' selected':'')+'>'+s+'</option>';
+    }).join('');
+    tr.innerHTML=
+      '<td data-l="الاسم"><input data-f="name" value="'+esc(c.name)+'" placeholder="الاسم" aria-label="اسم العميل"></td>'+
+      '<td data-l="الرقم"><input data-f="phone" value="'+esc(c.phone)+'" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" aria-label="رقم العميل"></td>'+
+      '<td data-l="الاهتمام"><select data-f="interest" aria-label="اهتمام العميل">'+interestOpts+'</select></td>'+
+      '<td data-l="المصدر"><span class="src">'+esc(c.source)+'</span></td>'+
+      '<td data-l="الحالة"><select data-f="status" aria-label="حالة العميل">'+statusOpts+'</select></td>';
+    Array.prototype.forEach.call(tr.querySelectorAll('[data-f]'),function(inp){
+      inp.addEventListener('change',function(){
+        c[inp.dataset.f]=inp.value;
+        addLog('✏️','اتعدّل في جدول العملاء: '+(c.name||'عميل')+' — '+
+          (inp.dataset.f==='status'?'الحالة بقت «'+inp.value+'»':inp.dataset.f==='interest'?'الاهتمام بقى «'+INTEREST_AR[inp.value]+'»':'اتحدّثت بياناته')+
+          ' واتحفظ التعديل في الداتابيس وملف درايف.');
+        if(c===currentRow) syncLeadPanel();
+      });
+    });
+    tb.appendChild(tr);
+  });
+}
+function syncLeadPanel(){
+  if(!currentRow) return;
+  setKv('lName',currentRow.name,'لسه ما اتقالش');
+  setKv('lPhone',currentRow.phone,'لسه ما اتسجلش');
+  setKv('lInterest',currentRow.interest!=='unknown'?INTEREST_AR[currentRow.interest]:null,'لسه بنعرفه');
+  setKv('lVoice',currentRow.voice,'لسه مفيش فويس');
+  setKv('lImage',currentRow.image,'لسه مفيش صورة');
+  $('lStatus').textContent=currentRow.status;
+}
+
+function processResult(res,extra){
+  extra=extra||{};
+  agentSay(extra.reply||res.reply,{presence:extra.presence,delay:extra.delay});
+  setTimeout(function(){
+    addLog('🤖','رد الوكيل اتسجل في سجل المحادثة.');
+    if(session.breed) setKv('lBreed',session.breed,'—');
+    if(extra.apply) extra.apply();
+    (extra.logLines||[]).forEach(function(l){addLog(l[0],l[1]);});
+    if(res.lead){
+      upsertClient(res.lead);
+      syncLeadPanel();
+      addLog('💾','الليد اتحفظ في الداتابيس: '+(res.lead.name||'من غير اسم')+' · '+(res.lead.phone||'ناقص رقم')+' · '+INTEREST_AR[res.lead.interest||'unknown']+'.');
+      addLog('📁','الليد اتسجل في ملف درايف واتحدّث في جدول العملاء.');
+      var oa=$('ownerAlert');
+      oa.classList.add('on');
+      oa.innerHTML='🔔 <b>'+esc(ALERT_AR[res.ownerAlert.type]||res.ownerAlert.type)+'</b> — الاهتمام: '+
+        esc(INTEREST_AR[res.lead.interest||'unknown'])+(res.lead.breed?' · السلالة: '+esc(res.lead.breed):'')+
+        ' · المصدر: '+esc(res.lead.source)+' · الاسم: '+esc(res.lead.name||'لسه')+
+        ' · الرقم: '+(res.lead.phone?'<span dir="ltr">'+esc(res.lead.phone)+'</span>':'لسه ما اتسجلش')+
+        (extra.alertNote?'<br>'+esc(extra.alertNote):'');
+      addLog('🔔','تنبيه وصل لصاحب المزرعة فورًا.');
+      Array.prototype.forEach.call($('follow').children,function(d){d.classList.add('on');});
+      addLog('⏰','اتجدولت متابعة تلقائية: بعد ساعة، بعد يوم، بعد 3 أيام.');
+      bumpOwnerBadge();
+    } else if(session.name||session.phone){
+      setKv('lName',session.name,'لسه ما اتقالش');
+      setKv('lPhone',session.phone,'لسه ما اتسجلش');
+    }
+  },(extra.delay||900)+120);
+}
+
+function send(text){
+  text=(text||'').trim();
+  if(!text||!channel) return;
+  bubble(text,'me');
+  addLog('💬','رسالة العميل اتحفظت في سجل المحادثة (داتابيس + درايف).');
+  var res=handleMessage(session,text,channel.label);
+  session=res.session;
+  processResult(res);
+}
+
+/* ===== Voice: client sends a voice note, agent listens, understands, replies ===== */
+function askName(){ return channel.id==='whatsapp'?'قولي اسمك بس':'قولي اسمك ورقمك'; }
+function whoNow(){ return session&&session.name?('يا '+session.name):'يا فندم'; }
+var VOICES=[
+  {dur:'0:07', transcript:'أهلاً، أنا عايز جيرمن شيبرد صغير، عندكم؟ وبكام؟',
+   reply:function(){return 'سمعتك '+whoNow()+' 😊 انت بتدور على جيرمن شيبرد صغير. عندنا جيرمن من سلالات المزرعة، والسعر بالضبط بيتأكد من فادي حسب العمر والمتاح، مش هقولك رقم من عندي. '+askName()+' وأخليه يأكدلك السعر والمتاح على طول.';}},
+  {dur:'0:09', transcript:'أنا مسافر الأسبوع الجاي وعايز أسيب كلبي عندكم استضافة، ينفع؟',
+   reply:function(){return 'سمعت رسالتك، ما تشيلش هم خالص 🐾 الاستضافة عندنا متاحة وبنهتم بالكلب كأنه عندنا. قولي نوعه وعمره وهتسيبه من إمتى لإمتى، و'+askName()+'، وفادي يأكدلك الحجز والسعر.';}},
+  {dur:'0:08', transcript:'كلبي تعبان ومش بياكل من امبارح، ممكن فادي ييجي يشوفه عندي؟',
+   reply:function(){return 'سلامته ألف سلامة، سمعتك وفهمت إنك قلقان عليه. فادي يقدر ييجي يشوفه عندك بنفسه، '+askName()+' وعنوانك، وأسجل طلب زيارة منزلية فورًا كأولوية.';}}
+];
+function sendVoice(){
+  if(!channel) return;
+  var v=VOICES[voiceIdx++%VOICES.length];
+  var bars=[8,14,20,12,24,16,28,18,10,22,26,14,20,9,17,25,13,19,11,15].map(function(h){
+    return '<i style="height:'+h+'px"></i>';}).join('');
+  bubbleHTML('<div class="voice-row"><button class="play-voice" type="button" data-transcript="'+esc(v.transcript)+'" aria-label="اسمع الرسالة الصوتية">▶</button>'+
+    '<span class="wave">'+bars+'</span><span class="voice-dur">'+v.dur+'</span></div>'+
+    '<div class="transcript"><b>🎙️ الوكيل سمع وفهم:</b> «'+esc(v.transcript)+'»</div>','me','voice-bub');
+  addLog('🎙️','العميل بعت رسالة صوتية ('+v.dur+') من '+channel.label+' — اتحفظت في سجل المحادثة.');
+  session.lastVoice='«'+v.transcript+'»';
+  var res=handleMessage(session,v.transcript,channel.label);
+  session=res.session;
+  processResult(res,{
+    reply:v.reply(), presence:'بيسمع الفويس 🎙️…', delay:2100,
+    alertNote:'🎙️ الفويس اتفهم: «'+v.transcript+'»',
+    logLines:[['🎙️','الوكيل سمع الفويس وحوّله لنص وفهم النية: '+INTEREST_AR[res.intent==='greeting'?'unknown':res.intent]+' — واتسجل في الليد.']],
+    apply:function(){
+      $('voiceAnalysis').innerHTML='<b class="t">🎙️ رسالة صوتية اتفهمت ✅</b>'+
+        'النص اللي سمعه الوكيل: «'+esc(v.transcript)+'»<br>'+
+        'النية اللي فهمها: <b>'+esc(INTEREST_AR[res.intent==='greeting'?'unknown':res.intent])+'</b> — ورد على أساسها وسجّلها في الليد والتنبيه.';
+    }
+  });
+}
+
+/* ===== Image: client sends a dog/product photo, agent sees, analyses, replies ===== */
+function svgDog(){
+  return '<svg viewBox="0 0 320 200" role="img" aria-label="صورة كلب جيرمن شيبرد"><rect width="320" height="200" fill="#dcefe2"/>'+
+  '<circle cx="278" cy="34" r="18" fill="#f4c95d"/><rect y="152" width="320" height="48" fill="#9cc49a"/>'+
+  '<path d="M96 96 Q66 78 58 52" stroke="#2e2a26" stroke-width="13" fill="none" stroke-linecap="round"/>'+
+  '<rect x="112" y="122" width="12" height="42" rx="5" fill="#b07a45"/><rect x="138" y="122" width="12" height="42" rx="5" fill="#9a6838"/>'+
+  '<rect x="196" y="122" width="12" height="42" rx="5" fill="#b07a45"/><rect x="218" y="122" width="12" height="42" rx="5" fill="#9a6838"/>'+
+  '<ellipse cx="164" cy="104" rx="66" ry="31" fill="#b07a45"/><ellipse cx="152" cy="90" rx="50" ry="22" fill="#2e2a26"/>'+
+  '<path d="M214 84 L238 52 L252 82 L272 96 L252 112 L224 112 Z" fill="#b07a45"/>'+
+  '<path d="M232 58 L226 30 L246 46 Z" fill="#2e2a26"/><path d="M248 60 L252 34 L264 54 Z" fill="#2e2a26"/>'+
+  '<path d="M252 92 L282 100 L254 112 Z" fill="#8a5a30"/><circle cx="280" cy="100" r="5" fill="#1c1a17"/>'+
+  '<circle cx="246" cy="80" r="4" fill="#1c1a17"/><path d="M216 92 L232 108" stroke="#c0392b" stroke-width="7" stroke-linecap="round"/></svg>';
+}
+function svgProduct(){
+  return '<svg viewBox="0 0 320 200" role="img" aria-label="صورة كيس أكل كلاب"><rect width="320" height="200" fill="#e8eef7"/>'+
+  '<rect y="166" width="320" height="34" fill="#c9d4e4"/>'+
+  '<rect x="112" y="30" width="96" height="140" rx="12" fill="#128c7e"/><rect x="112" y="30" width="96" height="20" rx="10" fill="#075e54"/>'+
+  '<circle cx="160" cy="102" r="34" fill="#ffffff"/>'+
+  '<ellipse cx="160" cy="112" rx="13" ry="10" fill="#128c7e"/>'+
+  '<circle cx="140" cy="96" r="6" fill="#128c7e"/><circle cx="152" cy="88" r="6" fill="#128c7e"/>'+
+  '<circle cx="168" cy="88" r="6" fill="#128c7e"/><circle cx="180" cy="96" r="6" fill="#128c7e"/>'+
+  '<rect x="132" y="146" width="56" height="7" rx="3.5" fill="rgba(255,255,255,.75)"/>'+
+  '<ellipse cx="248" cy="168" rx="42" ry="11" fill="#f4c95d"/><ellipse cx="248" cy="164" rx="34" ry="8" fill="#8a5a30"/></svg>';
+}
+function svgPuppy(){
+  return '<svg viewBox="0 0 320 200" role="img" aria-label="صورة جرو صغير أبيض"><rect width="320" height="200" fill="#f3e9dc"/>'+
+  '<rect y="156" width="320" height="44" fill="#e2cdb2"/>'+
+  '<circle cx="118" cy="128" r="34" fill="#fdf6ec"/><circle cx="160" cy="138" r="38" fill="#fdf6ec"/><circle cx="202" cy="128" r="34" fill="#fdf6ec"/>'+
+  '<circle cx="160" cy="86" r="42" fill="#fffaf2"/>'+
+  '<ellipse cx="122" cy="72" rx="15" ry="24" fill="#e8d5b8" transform="rotate(18 122 72)"/>'+
+  '<ellipse cx="198" cy="72" rx="15" ry="24" fill="#e8d5b8" transform="rotate(-18 198 72)"/>'+
+  '<circle cx="144" cy="82" r="5" fill="#2e2a26"/><circle cx="176" cy="82" r="5" fill="#2e2a26"/>'+
+  '<ellipse cx="160" cy="96" rx="8" ry="6" fill="#2e2a26"/>'+
+  '<path d="M152 108 Q160 122 168 108 Q160 114 152 108" fill="#f2a0b5"/></svg>';
+}
+var IMAGES=[
+  {svg:svgDog, caption:'ده كلبي، عايز واحد زيه بالضبط', keywords:'جيرمن شيبرد بكام',
+   analysis:'كلب جيرمن شيبرد بالغ، أسود في بني، واقف وصحته الظاهرة كويسة',
+   reply:function(){return 'شفت الصورة '+whoNow()+' 👀 ده جيرمن شيبرد بالغ، أسود في بني، وشكله ما شاء الله صحته كويسة. عندنا جيرمن في المزرعة، وفادي يأكدلك المتاح والسعر حسب العمر. '+askName()+' وأبعتله الصورة مع طلبك عشان يجيبلك الأقرب ليه.';}},
+  {svg:svgProduct, caption:'عايز أطلب من الأكل ده', keywords:'اطلب اكل للكلب',
+   analysis:'كيس أكل كلاب جاف من منتجات الكلاب',
+   reply:function(){return 'وصلت الصورة وشفتها 🐾 ده أكل كلاب جاف. عندنا Fady fresh food و100 صنف من أكل وإكسسوارات وكل احتياجات الكلب. قولي الوزن اللي محتاجه وعنوان التوصيل، و'+askName()+'، وفادي يأكدلك السعر والتوفر قبل الطلب.';}},
+  {svg:svgPuppy, caption:'عندكم جرو صغير زي ده؟', keywords:'بوميرانيان بكام',
+   analysis:'جرو صغير أبيض كثيف الشعر، شكله بوميرانيان',
+   reply:function(){return 'يا سلام على الجمال 😊 اللي في الصورة جرو صغير أبيض كثيف الشعر، شكله بوميرانيان. عندنا بوميرانيان من سلالات المزرعة، والسعر بيتأكد من فادي حسب العمر والمتاح. '+askName()+' وأخليه يأكدلك على طول.';}}
+];
+function sendImage(){
+  if(!channel) return;
+  var im=IMAGES[imageIdx++%IMAGES.length];
+  bubbleHTML(im.svg()+'<div class="img-cap">'+esc(im.caption)+'</div>','me','img-bub');
+  addLog('🖼️','العميل بعت صورة من '+channel.label+' — اتحفظت في سجل المحادثة وملف درايف.');
+  session.lastImage=im.analysis;
+  var res=handleMessage(session,im.caption+' '+im.keywords,channel.label);
+  session=res.session;
+  processResult(res,{
+    reply:im.reply(), presence:'بيشوف الصورة 🖼️…', delay:2300,
+    alertNote:'🖼️ الصورة اتحللت: '+im.analysis+' — ومرفقة مع الليد لفادي.',
+    logLines:[['🖼️','الوكيل شاف الصورة وحلّلها: '+im.analysis+' — واتسجل التحليل في الليد والتنبيه.']],
+    apply:function(){
+      $('imageAnalysis').innerHTML='<b class="t">🖼️ صورة اتحللت ✅</b>'+
+        'اللي شافه الوكيل: <b>'+esc(im.analysis)+'</b><br>'+
+        'كلام العميل مع الصورة: «'+esc(im.caption)+'» — رد على أساسها وسجّلها في الليد والتنبيه.';
+    }
+  });
+}
+
+var CHIP_SETS={
+  tiktok_pigeons:['عايز حمام مراسل بكام؟','عندكم سلالات إيه؟','أحجز زيارة أشوف الحمام'],
+  def:['جيرمن شيبرد بكام؟','عايز أزور المزرعة','عندكم استضافة؟ هسافر','عايز أطلب أكل للكلب','كلبى عيان وعايز زيارة منزلية','مواعيد التطعيمات إيه؟']
+};
+function renderChips(){
+  var box=$('chips'); box.innerHTML='';
+  (CHIP_SETS[channel.id]||CHIP_SETS.def).forEach(function(t){
+    var b=document.createElement('button');
+    b.type='button'; b.className='chip'; b.textContent=t;
+    b.addEventListener('click',function(){send(t);});
+    box.appendChild(b);
+  });
+}
+
+$('composer').addEventListener('submit',function(e){
+  e.preventDefault();
+  var v=$('input').value; $('input').value='';
+  send(v);
+});
+$('voiceBtn').addEventListener('click',sendVoice);
+$('imageBtn').addEventListener('click',sendImage);
+$('msgs').addEventListener('click',function(e){
+  var btn=e.target.closest?e.target.closest('.play-voice'):null;
+  if(!btn) return;
+  var bub=btn.closest('.bub');
+  if(window.speechSynthesis){
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(btn.dataset.transcript);
+    u.lang='ar-EG'; u.rate=0.95;
+    bub.classList.add('playing'); btn.textContent='⏸';
+    u.onend=u.onerror=function(){bub.classList.remove('playing');btn.textContent='▶';};
+    speechSynthesis.speak(u);
+  } else {
+    bub.classList.add('playing');
+    setTimeout(function(){bub.classList.remove('playing');},1800);
+  }
+});
+$('changeChan').addEventListener('click',function(){
+  $('stage').classList.remove('on');
+  $('picker').style.display='';
+  channel=null;
+  showView('client');
+});
+$('resetBtn').addEventListener('click',function(){
+  clients=[]; currentRow=null; logStarted=false;
+  $('log').innerHTML='<li class="none">لسه مفيش حاجة اتسجلت — ابدأ المحادثة.</li>';
+  renderClients();
+  $('stage').classList.remove('on');
+  $('picker').style.display='';
+  channel=null;
+  showView('client');
+});
+$('csvBtn').addEventListener('click',function(){
+  if(!clients.length){ addLog('⚠️','جدول العملاء فاضي — كلّم الوكيل وسيب اسم ورقم الأول.'); return; }
+  var rows=[['الاسم','الرقم','الاهتمام','المصدر','الحالة','آخر فويس','آخر صورة']].concat(clients.map(function(c){
+    return [c.name,c.phone,INTEREST_AR[c.interest]||c.interest,c.source,c.status,c.voice||'',c.image||''];
+  }));
+  var csv='\ufeff'+rows.map(function(r){
+    return r.map(function(v){return '"'+String(v||'').replace(/"/g,'""')+'"';}).join(',');
+  }).join('\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='fady-clients.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  addLog('⬇️','اتنزّلت نسخة جدول العملاء CSV — نفس الملف اللي بيبقى في درايف.');
+});
+/* tabs */
+var ownerNews=0;
+function showView(which){
+  $('viewClient').classList.toggle('on',which==='client');
+  $('viewOwner').classList.toggle('on',which==='owner');
+  $('tabBtnClient').classList.toggle('active',which==='client');
+  $('tabBtnOwner').classList.toggle('active',which==='owner');
+  if(which==='owner'){ownerNews=0;var b=$('ownerBadge');b.classList.remove('on');b.textContent='';}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('tabBtnClient').addEventListener('click',function(){showView('client');});
+$('tabBtnOwner').addEventListener('click',function(){showView('owner');});
+function bumpOwnerBadge(){
+  if($('viewOwner').classList.contains('on')) return;
+  ownerNews++;
+  var b=$('ownerBadge'); b.textContent=ownerNews; b.classList.add('on');
+}
+renderClients();
+</script>
+</body>
+</html>
